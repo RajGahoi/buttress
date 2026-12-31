@@ -42,6 +42,7 @@ Please follow these rules when updating this file:
 - [Palak1711](https://github.com/Palak1711)
 - [pranshulrajyan](https://github.com/pranshulrajyan)
 - [priyanshi-100506](https://github.com/priyanshi-100506)
+- [RajGahoi](https://github.com/RajGahoi)
 - [ShashankS1011](https://github.com/ShashankS1011)
 - [shreya-learn-explores](https://github.com/shreya-learn-explores)
 - [simplyhasrat](https://github.com/simplyhasrat)
