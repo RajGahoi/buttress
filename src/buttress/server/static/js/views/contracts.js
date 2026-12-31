@@ -977,15 +977,20 @@ export async function renderContracts(container, { isStale, onCleanup }) {
         const s = document.getElementById("custom-suffix")?.value.trim();
         const r = document.getElementById("custom-regex")?.value.trim();
         if (p) payload.required_prefix = p;
+        else delete payload.required_prefix;
         if (s) payload.required_suffix = s;
+        else delete payload.required_suffix;
         if (r) payload.regex_pattern = r;
+        else delete payload.regex_pattern;
         payload.match_target = document.getElementById("custom-match-target")?.value || "leaf";
       } else if (cap === "module_ownership") {
         const mapObj = {};
         (document.getElementById("custom-ownership-map")?.value || "").split("\n").forEach((line) => {
-          if (line.includes(":")) {
-            const [k, v] = line.split(":", 2);
-            mapObj[k.trim()] = v.trim();
+          const idx = line.indexOf(":");
+          if (idx !== -1) {
+            const k = line.slice(0, idx).trim();
+            const v = line.slice(idx + 1).trim();
+            if (k) mapObj[k] = v;
           }
         });
         payload.ownership_map = mapObj;
@@ -1020,7 +1025,11 @@ export async function renderContracts(container, { isStale, onCleanup }) {
       document.querySelectorAll(".custom-field-input").forEach((inp) => {
         const field = inp.getAttribute("data-field");
         const rawVal = inp.value.trim();
-        if (!field || rawVal === "") return;
+        if (!field) return;
+        if (rawVal === "") {
+          delete payload[field];
+          return;
+        }
         if (rawVal.startsWith("[") || rawVal.startsWith("{")) {
           try {
             payload[field] = JSON.parse(rawVal);
