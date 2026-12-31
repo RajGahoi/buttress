@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import fnmatch
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -101,19 +100,19 @@ class ModuleId:
         return self.parent == other_id.parent and self != other_id
 
     def matches_pattern(self, pattern: str) -> bool:
-        """Match against standard glob or wildcard pattern (e.g. 'myapp.domain.*' or 'myapp.**')."""
-        if pattern == "*":
-            return True
-        if pattern == self.name:
+        """Match against segment-aware glob pattern (e.g. 'myapp.domain.*' or 'myapp.**')."""
+        if pattern in {"*", "**", self.name}:
             return True
 
-        # Support Tach '**' recursive glob and Import Linter '*' wildcards
-        if "**" in pattern:
-            # Convert '**' to match any subpackage sequence
-            regex_pattern = "^" + re.escape(pattern).replace(r"\*\*", ".*").replace(r"\*", r"[^.]+") + "$"
-            return bool(re.match(regex_pattern, self.name))
-
-        return fnmatch.fnmatchcase(self.name, pattern)
+        # Unify '*' (single segment) and '**' (zero or more segments) with case-sensitive matching.
+        escaped = re.escape(pattern)
+        escaped = escaped.replace(r"\.\*\*\.", r"(?:\..+)?\.")
+        if escaped.startswith(r"\*\*\."):
+            escaped = r"(?:.*\.)?" + escaped[5:]
+        if escaped.endswith(r"\.\*\*"):
+            escaped = escaped[:-6] + r"(?:\..*)?"
+        regex_pattern = "^" + escaped.replace(r"\*\*", ".*").replace(r"\*", r"[^.]*") + "$"
+        return bool(re.match(regex_pattern, self.name))
 
     def __str__(self) -> str:
         return self.name
