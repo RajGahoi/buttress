@@ -202,15 +202,19 @@ def extract_imported_symbol(
         if message:
             for alias in node.names:
                 sym = alias.asname or alias.name
-                if f"'{sym}'" in message or f"'{alias.name}'" in message:
+                if (
+                    f"'{sym}'" in message
+                    or f"'{alias.name}'" in message
+                    or f".{sym}'" in message
+                    or f".{alias.name}'" in message
+                ):
                     return sym
 
         # 4. Single imported symbol
         if len(node.names) == 1:
             return node.names[0].asname or node.names[0].name
 
-        # 5. Multiple symbols: return first
-        for alias in node.names:
-            return alias.asname or alias.name
+        # 5. Multiple symbols without a specific target: do not guess the first alias
+        return None
 
     return None
