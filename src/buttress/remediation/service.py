@@ -134,9 +134,19 @@ class RemediationService:
         rule_filter: Optional[str] = None,
     ) -> RemediationPlan:
         """Generate a complete remediation plan across a collection of active findings."""
+        normalized_file_filter: Optional[str] = None
+        if file_filter:
+            from pathlib import PurePosixPath
+            normalized_file_filter = PurePosixPath(
+                file_filter.replace("\\", "/").strip()
+            ).as_posix().lstrip("./")
+
         filtered_findings = []
         for f in findings:
-            if file_filter and (not f.location or file_filter not in f.location.file_path.as_posix()):
+            if normalized_file_filter and (
+                not f.location
+                or f.location.file_path.as_posix().lstrip("./") != normalized_file_filter
+            ):
                 continue
             if contract_filter and f.rule_name != contract_filter and f.contract_type != contract_filter:
                 continue
