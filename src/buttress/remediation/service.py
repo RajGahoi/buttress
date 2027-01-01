@@ -134,18 +134,19 @@ class RemediationService:
         rule_filter: Optional[str] = None,
     ) -> RemediationPlan:
         """Generate a complete remediation plan across a collection of active findings."""
+        project_root = getattr(project, "root", getattr(project, "project_root", None)) if project else None
         normalized_file_filter: Optional[str] = None
-        if file_filter:
-            from pathlib import PurePosixPath
-            normalized_file_filter = PurePosixPath(
-                file_filter.replace("\\", "/").strip()
-            ).as_posix().lstrip("./")
+        if file_filter and file_filter.strip():
+            normalized_file_filter = ConflictDetector.normalize_path(
+                file_filter.strip(), project_root=project_root
+            )
 
         filtered_findings = []
         for f in findings:
-            if normalized_file_filter and (
+            if normalized_file_filter is not None and (
                 not f.location
-                or f.location.file_path.as_posix().lstrip("./") != normalized_file_filter
+                or ConflictDetector.normalize_path(f.location.file_path, project_root=project_root)
+                != normalized_file_filter
             ):
                 continue
             if contract_filter and f.rule_name != contract_filter and f.contract_type != contract_filter:
@@ -163,8 +164,6 @@ class RemediationService:
         deduped_proposals: list[RemediationProposal] = []
         seen_finding_ids: set[str] = set()
         seen_edit_signatures: set[tuple[str, tuple[tuple[int, int, int, int, str], ...]]] = set()
-
-        project_root = getattr(project, "root", getattr(project, "project_root", None)) if project else None
 
         for prop in proposals:
             if prop.finding_id in seen_finding_ids:
