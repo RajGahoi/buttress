@@ -964,13 +964,17 @@ export async function renderContracts(container, { isStale, onCleanup }) {
         payload.forbidden_modules = (document.getElementById("custom-forbidden")?.value || "").split(/[\n,]/).map((s) => s.trim()).filter(Boolean);
         payload.allow_indirect = document.getElementById("custom-allow-indirect")?.checked ?? false;
         payload.as_packages = document.getElementById("custom-as-packages")?.checked ?? true;
+        delete payload.source_pattern;
+        delete payload.forbidden_pattern;
       } else if (cap === "allowed_dependencies") {
         payload.source_modules = (document.getElementById("custom-sources")?.value || "").split(/[\n,]/).map((s) => s.trim()).filter(Boolean);
         payload.allowed_targets = (document.getElementById("custom-allowed-targets")?.value || "").split(/[\n,]/).map((s) => s.trim()).filter(Boolean);
+        delete payload.source_pattern;
       } else if (cap === "max_dependency_limit") {
         payload.module_pattern = document.getElementById("custom-module-pattern")?.value.trim() || "*";
         payload.metric = document.getElementById("custom-metric")?.value || "efferent";
         payload.max_count = parseInt(document.getElementById("custom-max-count")?.value || "5", 10);
+        delete payload.module_patterns;
       } else if (cap === "naming_convention") {
         payload.module_pattern = document.getElementById("custom-module-pattern")?.value.trim() || "*";
         const p = document.getElementById("custom-prefix")?.value.trim();
